@@ -1,0 +1,17 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.plan
+tfplan
+crash.log
+
+# Ansible : l'inventaire est généré à chaque déploiement
+ansible/inventories/*/hosts.yml
+ansible/.ansible/
+*.retry
+
+# Seules les clés publiques vont dans le dépôt
+ansible/files/cles/*
+!ansible/files/cles/*.pub
+.vault_pass*

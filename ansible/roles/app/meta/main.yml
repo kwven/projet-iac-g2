@@ -1,0 +1,8 @@
+---
+galaxy_info:
+  role_name: app
+  author: groupe g2
+  description: "Tableau de bord Streamlit"
+  license: MIT
+  min_ansible_version: "2.16"
+dependencies: []

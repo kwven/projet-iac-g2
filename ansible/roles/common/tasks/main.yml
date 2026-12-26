@@ -1,0 +1,49 @@
+---
+- name: Paquets de base
+  ansible.builtin.apt:
+    name: "{{ common_packages }}"
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Groupe admins
+  ansible.builtin.group:
+    name: admins
+    state: present
+
+- name: Un compte par membre
+  ansible.builtin.user:
+    name: "{{ item }}"
+    groups: admins
+    append: true
+    shell: /bin/bash
+    create_home: true
+  loop: "{{ common_admins }}"
+
+- name: Clé SSH de chaque membre
+  ansible.posix.authorized_key:
+    user: "{{ item }}"
+    key: "{{ lookup('ansible.builtin.file', 'cles/' ~ item ~ '.pub') }}"
+  loop: "{{ common_admins }}"
+
+- name: Accès sudo sans mot de passe pour le groupe admins
+  ansible.builtin.copy:
+    content: "%admins ALL=(ALL) NOPASSWD:ALL\n"
+    dest: /etc/sudoers.d/90-admins
+    mode: "0440"
+    validate: visudo -cf %s
+
+# Autoriser SSH avant d'activer le pare-feu : dans l'ordre inverse,
+# Ansible perd sa connexion à la VM.
+- name: SSH autorisé dans le pare-feu
+  community.general.ufw:
+    rule: allow
+    port: "22"
+    proto: tcp
+  tags: pare-feu
+
+- name: Pare-feu actif, entrées refusées par défaut
+  community.general.ufw:
+    state: enabled
+    direction: incoming
+    default: deny
+  tags: pare-feu

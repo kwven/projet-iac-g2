@@ -1,0 +1,17 @@
+---
+# Membres du groupe ; clé publique dans files/cles/<nom>.pub
+common_admins:
+  - ahmed
+  - taha
+  - yassine
+
+postgres_max_connections: 80
+
+# Base de l'application : définie une seule fois, transmise au rôle app
+postgres_db_name: tp3
+postgres_db_user: tp3
+postgres_db_password: "{{ vault_db_password }}"
+
+app_db_name: "{{ postgres_db_name }}"
+app_db_user: "{{ postgres_db_user }}"
+app_db_password: "{{ postgres_db_password }}"
