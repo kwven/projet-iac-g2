@@ -1,0 +1,8 @@
+---
+galaxy_info:
+  role_name: common
+  author: groupe g2
+  description: "Configuration de base (paquets, comptes, sudo, pare-feu)"
+  license: MIT
+  min_ansible_version: "2.16"
+dependencies: []

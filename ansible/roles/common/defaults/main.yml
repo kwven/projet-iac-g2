@@ -1,0 +1,9 @@
+---
+common_packages:
+  - acl
+  - curl
+  - htop
+  - ufw
+
+# Un compte par membre ; la liste du groupe est dans l'inventaire
+common_admins: []

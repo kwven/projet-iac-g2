@@ -1,0 +1,21 @@
+---
+# Les trois rôles du TP3.
+# Usage, depuis le dossier ansible : ansible-playbook -i inventories/<env> site.yml
+
+- name: Configuration de base
+  hosts: all
+  become: true
+  roles:
+    - common
+
+- name: Serveur PostgreSQL
+  hosts: db
+  become: true
+  roles:
+    - postgres
+
+- name: Tableau de bord
+  hosts: app
+  become: true
+  roles:
+    - app

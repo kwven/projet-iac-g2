@@ -1,0 +1,8 @@
+---
+postgres_version: "16"
+postgres_listen_addresses: localhost
+postgres_max_connections: 50
+postgres_data_file: /var/lib/postgresql/mesures.csv
+
+# Définis dans l'inventaire (group_vars/all) :
+# postgres_db_name, postgres_db_user, postgres_db_password
