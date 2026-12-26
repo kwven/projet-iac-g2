@@ -69,6 +69,7 @@ jobs:
       contents: read
       id-token: write
     strategy:
+      fail-fast: false  # un plan en échec n'annule pas l'autre
       matrix:
         env: [dev, prod]
     steps:
@@ -81,7 +82,8 @@ jobs:
         working-directory: terraform/envs/${{ matrix.env }}
         run: |
           terraform init -input=false
-          terraform plan -input=false -no-color -out=tfplan
+          # Plan de lecture, jamais appliqué : sans verrou, il ne bloque pas un déploiement en cours
+          terraform plan -input=false -lock=false -no-color -out=tfplan
           {
             echo "## Plan de ${{ matrix.env }}"
             echo '```text'
