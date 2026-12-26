@@ -9,6 +9,7 @@ resource "azurerm_public_ip" "pip" {
 }
 
 resource "azurerm_network_interface" "nic" {
+  # checkov:skip=CKV_AZURE_119:IP publique voulue, SSH limité par le NSG à l'IP de la salle et au runner
   name                = "nic-${var.prefix}"
   location            = var.location
   resource_group_name = var.resource_group_name
@@ -29,6 +30,9 @@ resource "azurerm_linux_virtual_machine" "vm" {
   admin_username        = var.admin_username
   network_interface_ids = [azurerm_network_interface.nic.id]
   tags                  = var.tags
+
+  # Aucune extension n'est utilisée : on les interdit (CKV_AZURE_50)
+  allow_extension_operations = false
 
   admin_ssh_key {
     username   = var.admin_username
