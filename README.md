@@ -15,6 +15,11 @@ Ce dossier est la racine du dépôt du projet : `terraform/`, `ansible/`, `scrip
 - Actions épinglées par SHA, suivies par Dependabot ; `id-token: write` seulement dans les jobs qui appellent Azure.
 - Région `denmarkeast` : `francecentral` est refusée par l'abonnement Azure for Students.
 
+## Approuver la production
+
+La personne qui fusionne lance le déploiement et ne peut donc pas l'approuver (Prevent self-review).
+Le propriétaire du dépôt fusionne, l'autre membre approuve : Actions, Déploiement, Review deployments.
+
 ## Mise en place (une fois)
 
 Le dépôt GitHub doit exister et être public. `<compte>/<depot>` est à remplacer.
