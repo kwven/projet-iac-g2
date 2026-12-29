@@ -47,3 +47,13 @@ variable "ssh_public_key" {
   description = "Clé publique SSH du pipeline (contenu, pas chemin)"
   type        = string
 }
+
+variable "environnement" {
+  description = "Nom de l'environnement, repris dans les étiquettes"
+  type        = string
+}
+
+variable "machines" {
+  description = "Une entrée par VM, avec ses groupes Ansible"
+  type        = map(list(string))
+}

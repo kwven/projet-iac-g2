@@ -7,11 +7,17 @@ common_admins:
 
 postgres_max_connections: 80
 
+# La base écoute sur le réseau et n'accepte que l'IP privée de la VM application
+postgres_listen_addresses: "*"
+postgres_client_ip: "{{ hostvars[groups['app'][0]].private_ip }}"
+
 # Base de l'application : définie une seule fois, transmise au rôle app
 postgres_db_name: tp3
 postgres_db_user: tp3
 postgres_db_password: "{{ vault_db_password }}"
 
+# L'application joint la base par son IP privée
+app_db_host: "{{ hostvars[groups['db'][0]].private_ip }}"
 app_db_name: "{{ postgres_db_name }}"
 app_db_user: "{{ postgres_db_user }}"
 app_db_password: "{{ postgres_db_password }}"

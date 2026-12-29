@@ -1,6 +1,12 @@
-output "public_ip" {
-  description = "IP publique de la VM"
-  value       = module.vm.public_ip
+output "machines" {
+  description = "Adresses et groupes Ansible de chaque VM, lus par generer-inventaire.sh"
+  value = {
+    for cle, vm in module.vm : vm.vm_name => {
+      public_ip  = vm.public_ip
+      private_ip = vm.private_ip
+      groupes    = var.machines[cle]
+    }
+  }
 }
 
 output "resource_group_name" {
