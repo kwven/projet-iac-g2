@@ -7,10 +7,12 @@ module "network" {
   allowed_ssh_ip = var.allowed_ssh_ip
 }
 
+# Une VM par entrée de la variable machines
 module "vm" {
-  source = "../../modules/vm"
+  source   = "../../modules/vm"
+  for_each = var.machines
 
-  prefix              = var.prefix
+  prefix              = "${var.prefix}-${each.key}"
   location            = module.network.location
   resource_group_name = module.network.resource_group_name
   subnet_id           = module.network.subnet_id
@@ -19,7 +21,7 @@ module "vm" {
   ssh_public_key      = var.ssh_public_key
 
   tags = {
-    environnement = "dev"
+    environnement = var.environnement
     groupe        = var.groupe
   }
 }

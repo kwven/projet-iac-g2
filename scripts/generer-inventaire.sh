@@ -9,25 +9,26 @@ case "$ENV" in
   *) echo "Usage : $0 <dev|prod>" >&2; exit 1 ;;
 esac
 
-IP="$(terraform -chdir="terraform/envs/${ENV}" output -raw public_ip)"
-HOTE="vm-${ENV}"
 FICHIER="ansible/inventories/${ENV}/hosts.yml"
+MACHINES="$(terraform -chdir="terraform/envs/${ENV}" output -json machines)"
 
-cat > "$FICHIER" <<FIN
-all:
-  vars:
-    ansible_ssh_common_args: "-o StrictHostKeyChecking=accept-new"
-  hosts:
-    ${HOTE}:
-      ansible_host: ${IP}
-      ansible_user: azureuser
-  children:
-    db:
-      hosts:
-        ${HOTE}:
-    app:
-      hosts:
-        ${HOTE}:
-FIN
+# Un hôte par VM, puis un groupe Ansible par nom trouvé dans « groupes »
+jq -r '
+  "all:",
+  "  vars:",
+  "    ansible_ssh_common_args: \"-o StrictHostKeyChecking=accept-new\"",
+  "    ansible_user: azureuser",
+  "  hosts:",
+  (to_entries[] |
+    "    \(.key):",
+    "      ansible_host: \(.value.public_ip)",
+    "      private_ip: \(.value.private_ip)"),
+  "  children:",
+  (. as $m | [.[].groupes[]] | unique[] | . as $g |
+    "    \($g):",
+    "      hosts:",
+    ($m | to_entries[] | select(.value.groupes | index($g)) | "        \(.key):"))
+' <<< "$MACHINES" > "$FICHIER"
 
-echo "Inventaire écrit : ${HOTE} -> ${IP}"
+echo "Inventaire écrit dans ${FICHIER} :"
+jq -r 'to_entries[] | "  \(.key) -> \(.value.public_ip) (\(.value.groupes | join(", ")))"' <<< "$MACHINES"
