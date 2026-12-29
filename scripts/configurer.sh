@@ -38,6 +38,11 @@ ansible all -i "inventories/${ENV}" -m ansible.builtin.wait_for_connection -a "t
 echo "== Configuration"
 ansible-playbook -i "inventories/${ENV}" site.yml
 
+# Le test de fumée ne voit pas la base : on vérifie d'abord que la VM application la joint.
+echo "== Liaison entre l'application et la base"
+ansible app -i "inventories/${ENV}" -m ansible.builtin.wait_for \
+  -a "host={{ app_db_host }} port=5432 timeout=5"
+
 # Le service peut mettre quelques secondes à répondre après un redémarrage.
 echo "== Test de fumée"
 for essai in 1 2 3 4 5 6; do

@@ -12,6 +12,23 @@
     mode: "0644"
   notify: Redémarrer PostgreSQL
 
+- name: Connexion acceptée depuis la VM application
+  community.postgresql.postgresql_pg_hba:
+    dest: "/etc/postgresql/{{ postgres_version }}/main/pg_hba.conf"
+    contype: host
+    databases: "{{ postgres_db_name }}"
+    users: "{{ postgres_db_user }}"
+    address: "{{ postgres_client_ip }}/32"
+    method: scram-sha-256
+  notify: Redémarrer PostgreSQL
+
+- name: Port 5432 ouvert à la seule VM application
+  community.general.ufw:
+    rule: allow
+    port: "5432"
+    proto: tcp
+    from_ip: "{{ postgres_client_ip }}"
+
 - name: Service PostgreSQL démarré et activé
   ansible.builtin.service:
     name: postgresql
