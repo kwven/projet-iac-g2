@@ -36,6 +36,7 @@ for E in dev prod; do
   gh secret set SSH_PRIVATE_KEY --env $E < ~/.ssh/pipeline-g2
   gh secret set VAULT_PASSWORD --env $E < ~/.vault_pass_tp3
 done
+
 ```
 
 Dans Settings : `prod` avec Required reviewers (un autre membre) et Prevent self-review ;
